@@ -18,13 +18,15 @@ Como a projeção decide (para cada unidade)
    unidade (a primeira série da unidade não recebe ninguém de dentro).
 2. Vagas de T = soma das vagas das salas que hoje atendem T (número do relatório).
 3. Se faltam vagas em T, procura salas que sobram em outra série S: a sala só pode sair de S se, sem ela,
-   S ainda comporta todos os alunos que sobem para S.  Prefere salas de séries que não são a série de
-   entrada da unidade (a vaga de entrada é a que a Progressão usa para alunos vindos de fora), depois
-   menos salas, menos vaga desperdiçada e série mais próxima.  A sala convertida passa a valer a
-   capacidade pela metragem na série nova.
-4. Opcional: se a escola não oferece a série seguinte à sua última série, converte salas ociosas para
+   S ainda comporta todos os alunos que sobem para S.  Prefere menos salas, menos vaga desperdiçada e
+   série mais próxima.  A sala convertida passa a valer a capacidade pela metragem na série nova.
+4. A série de entrada da unidade (a primeira que ela oferece, ex.: o 1º ano numa escola de 1º ao 5º) NUNCA
+   perde sala: o sistema não sabe quantos alunos de fora (ex.: do GT 5) vão precisar daquela vaga, então
+   mantém as salas que ela tem hoje e resolve primeiro a demanda interna das outras séries.
+5. Opcional: se a escola não oferece a série seguinte à sua última série, converte salas ociosas para
    que a turma que sairia continue na escola (só se couber a turma inteira).
-Nunca zera uma série que a unidade oferece hoje. Opção: proteger a série de entrada (não tirar salas dela).
+Nunca zera uma série que a unidade oferece hoje.
+Filtro opcional: `escolas` limita a análise às unidades escolhidas (vazio = todas).
 """
 import math
 
@@ -136,7 +138,7 @@ class _Unidade:
         return sum(1 for s in self.slots if s['serie_nova'] == T)
 
     def entrada(self, S):
-        """Série de entrada: não recebe aluno de dentro da unidade (a vaga dela serve a quem vem de fora)."""
+        """Série de entrada: não recebe aluno de dentro da unidade (a vaga dela é de quem vem de fora)."""
         return _anterior(S) not in self.hoje
 
     def sobra(self, S):
@@ -152,12 +154,12 @@ class _Unidade:
             return 0                                   # nunca zera uma série que a unidade já oferece
         if self.sobra(S) < s['vagas_novas']:
             return 0                                   # a sala faz falta para quem sobe para S
-        if self.params['proteger_entrada'] and self.entrada(S):
-            return 0                                   # opção: não mexer na série de entrada da unidade
+        if self.entrada(S):
+            return 0                                   # série de entrada: sempre mantém as salas (vêm alunos de fora)
         return capacidade_sala(T, s['area'])
 
     def converter(self, T, falta, abre, motivo):
-        """Converte salas para T até cobrir `falta` (False se não der). Prefere série que não é de entrada."""
+        """Converte salas para T até cobrir `falta`; devolve (salas convertidas, vagas que ainda faltam)."""
         feitas = []
         while falta > 0:
             cands = [(self.pode_virar(s, T), s) for s in self.slots]
@@ -165,17 +167,10 @@ class _Unidade:
             if not cands:
                 break
             salto = lambda c: abs(SEQUENCIA.index(c[1]['serie_nova']) - SEQUENCIA.index(T))
-            melhor = None
-            for entrada in (False, True):
-                grupo = [c for c in cands if self.entrada(c[1]['serie_nova']) == entrada]
-                if not grupo:
-                    continue
-                cabe = sorted([c for c in grupo if c[0] >= falta], key=lambda c: (c[0], salto(c), c[1]['id']))
-                melhor = cabe[0] if cabe else sorted(grupo, key=lambda c: (-c[0], salto(c), c[1]['id']))[0]
-                break
+            cabe = sorted([c for c in cands if c[0] >= falta], key=lambda c: (c[0], salto(c), c[1]['id']))
+            melhor = cabe[0] if cabe else sorted(cands, key=lambda c: (-c[0], salto(c), c[1]['id']))[0]
             novo, s = melhor
-            s.update(origem_entrada=self.entrada(s['serie_nova']), origem_serie=s['serie_nova'],
-                     origem_sobra=self.sobra(s['serie_nova']), origem_sobem=self.sobem(s['serie_nova']))
+            s.update(origem_serie=s['serie_nova'], origem_sobra=self.sobra(s['serie_nova']), origem_sobem=self.sobem(s['serie_nova']))
             s['serie_nova'], s['vagas_novas'], s['mudou'], s['abre'], s['motivo'] = T, novo, True, abre, motivo
             feitas.append(s)
             falta -= novo
@@ -216,14 +211,15 @@ def _projetar_unidade(escola, series, params):
 
 
 def calcular_projecao(vagas_mun: dict, inativas=(), params=None) -> dict:
-    params = {'abrir_series': False, 'entre_etapas': False, 'proteger_entrada': False, **(params or {})}
+    params = {'abrir_series': False, 'entre_etapas': False, 'escolas': [], **(params or {})}
     inativas = set(inativas or [])
+    escolhidas = set(params.get('escolas') or [])         # vazio = todas as unidades
     balanco, salas, conv, unidades, avisos = [], [], [], [], []
-    por_serie, entrada_delta = {}, {}
+    por_serie = {}
     saem_antes = saem_depois = sem_area = 0
 
     for escola, series in vagas_mun.items():
-        if escola in inativas:
+        if escola in inativas or (escolhidas and escola not in escolhidas):
             continue
         u, falta0, abertas, nao_abertas, reten = _projetar_unidade(escola, series, params)
         bairro = get_bairro_escola(escola)
@@ -262,38 +258,35 @@ def calcular_projecao(vagas_mun: dict, inativas=(), params=None) -> dict:
         for s in u.slots:
             if not s['mudou']:
                 continue
-            reduz = bool(s.get('origem_entrada'))
-            origem = (f"{s['origem_serie']} é a série de entrada da unidade: a vaga dela serviria a alunos de fora"
-                      if reduz else
-                      f"{s['origem_serie']} tinha {s['origem_sobra'] + s['origem_sobem']} vagas e só {s['origem_sobem']} alunos sobem para ela")
+            origem = f"{s['origem_serie']} tinha {s['origem_sobra'] + s['origem_sobem']} vagas e só {s['origem_sobem']} alunos sobem para ela"
             salas.append({'escola': escola, 'bairro': bairro, 'sala': s['sala'], 'turno': s['turno'], 'turma': s['turma'],
                           'serie_antes': s['serie'], 'serie_nova': s['serie_nova'], 'vagas_antes': s['vagas'],
                           'vagas_novas': s['vagas_novas'], 'area_m2': s['area'], 'abre_serie_nova': s['abre'],
-                          'motivo': s['motivo'], 'origem': origem, 'reduz_entrada': reduz})
+                          'motivo': s['motivo'], 'origem': origem})
             conv.append({'escola': escola, 'serie': s['serie'], 'turma': s['turma'], 'turno': s['turno'],
                          'serie_nova': s['serie_nova'], 'vagas_novas': s['vagas_novas'], 'vagas_antes': s['vagas'],
                          'sala': s['sala'], 'area_m2': s['area'], 'abre_serie': s['abre']})
-            if reduz:
-                entrada_delta[s['serie']] = entrada_delta.get(s['serie'], 0) + s['vagas']
         unidades.append({'escola': escola, 'bairro': bairro, 'salas_convertidas': sum(1 for s in u.slots if s['mudou']),
                          'nao_cabem': nao_cabem, 'abertas': abertas, 'nao_abertas': nao_abertas})
 
     por_serie = sorted(por_serie.values(), key=lambda d: SEQUENCIA.index(d['serie']))
     resumo = {
-        'unidades': len(unidades), 'unidades_alteradas': sum(1 for x in unidades if x['salas_convertidas']),
+        'unidades': len(unidades), 'filtradas': bool(escolhidas), 'unidades_alteradas': sum(1 for x in unidades if x['salas_convertidas']),
         'salas_convertidas': len(salas), 'abrem_serie_nova': sum(len(x['abertas']) for x in unidades),
         'nao_cabem_antes': sum(b['falta_antes'] for b in balanco),
         'nao_cabem_depois': sum(b['falta_depois'] for b in balanco),
         'alunos_que_continuam': sum(b['sobem'] for b in balanco if b['aberta']),
         'alunos_saem_antes': saem_antes, 'alunos_saem_depois': saem_depois,
-        'vagas_entrada_retiradas': sum(entrada_delta.values()), 'entrada_retirada_por_serie': entrada_delta,
         'sobra_antes': sum(b['sobra_antes'] for b in balanco), 'sobra_depois': sum(b['sobra_depois'] for b in balanco),
     }
+    if escolhidas:
+        nomes = {u['escola'] for u in unidades}
+        avisos.append(f'Análise limitada a {len(nomes)} unidade(s) escolhida(s) — as demais não entraram nas contas.')
+        faltando = sorted(escolhidas - set(vagas_mun))
+        if faltando:
+            avisos.append('Não encontrei no PDF: ' + ', '.join(faltando))
     if sem_area:
         avisos.append(f'{sem_area} turma(s) com vagas mas sem metragem no PDF: essas salas não podem ser convertidas.')
-    if resumo['vagas_entrada_retiradas']:
-        avisos.append(f"{resumo['vagas_entrada_retiradas']} vagas saem de séries de entrada de unidades. Essas vagas serviriam a "
-                      f"alunos vindos de outras unidades na Progressão; confira o efeito lá antes de decidir.")
     for x in unidades:
         for n in x['nao_abertas']:
             avisos.append(f"{x['escola']}: não há salas ociosas para abrir o {n['serie']} (faltam {n['faltam']} vagas); a turma continua saindo.")
