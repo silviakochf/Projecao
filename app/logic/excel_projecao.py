@@ -31,17 +31,15 @@ def gerar_excel_projecao(r: dict) -> io.BytesIO:
 
     # 2) Salas convertidas
     wc = wb.create_sheet('Salas convertidas')
-    _titulo(wc, 'M', 'SALAS SUGERIDAS PARA MUDAR DE SÉRIE NO ANO SEGUINTE', sub)
+    _titulo(wc, 'L', 'SALAS SUGERIDAS PARA MUDAR DE SÉRIE NO ANO SEGUINTE', sub)
     linhas = [[c['escola'], c['bairro'] or 'não identificado', c['sala'], c['turno'], c['serie_antes'], c['serie_nova'],
                c['vagas_antes'], c['vagas_novas'], c['vagas_novas'] - c['vagas_antes'], c['area_m2'],
-               'SIM' if c['abre_serie_nova'] else 'não', 'SIM' if c['reduz_entrada'] else 'não',
-               c['motivo'], c['origem']] for c in r['salas_convertidas']]
+               'SIM' if c['abre_serie_nova'] else 'não', c['motivo'], c['origem']] for c in r['salas_convertidas']]
     _tabela(wc, 4, ['Unidade', 'Bairro', 'Sala', 'Turno', 'Série hoje', 'Série no ano seguinte', 'Vagas hoje', 'Vagas depois',
-                    'Diferença', 'Área (m²)', 'Unidade passa a oferecer essa série?', 'Sai de série de entrada?',
-                    'Por que mudar', 'De onde a sala sai'],
-            linhas, [44, 18, 16, 10, 11, 14, 10, 10, 10, 10, 18, 14, 70, 70],
-            lambda v: LARANJA if v[10] == 'SIM' else (AMARELO if v[11] == 'SIM' else AZUL_CL),
-            centro=(3, 4, 5, 6, 7, 8, 9, 10, 11))
+                    'Diferença', 'Área (m²)', 'Unidade passa a oferecer essa série?', 'Por que mudar', 'De onde a sala sai'],
+            linhas, [44, 18, 16, 10, 11, 14, 10, 10, 10, 10, 18, 70, 70],
+            lambda v: LARANJA if v[10] == 'SIM' else AZUL_CL,
+            centro=(3, 4, 5, 6, 7, 8, 9, 10))
 
     # 3) Balanço por unidade e série
     wb_ = wb.create_sheet('Balanço por unidade')
