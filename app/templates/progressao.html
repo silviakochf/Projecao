@@ -42,12 +42,21 @@
 <div class="step-header" style="margin-top:1.5rem">
     <div class="step-num" id="num2">2</div>
     <div><div class="step-title">Vagas das escolas estaduais</div>
-         <div class="step-subtitle">Escolha a escola, a série, a quantidade e clique em +. <strong>Para os 9º anos, cadastre aqui as vagas de "1º ANO DO ENSINO MÉDIO"</strong></div></div>
+         <div class="step-subtitle">Envie a planilha (.xlsx) e o sistema lê tudo sozinho. <strong>Para os 9º anos, a planilha precisa ter a etapa "1º ANO MÉDIO"</strong></div></div>
 </div>
 <div class="step-block" id="block2">
     <div class="card">
         <div class="card-title"><i class="fas fa-school" style="color:#7c3aed"></i> Vagas estaduais (não ficam salvas)</div>
-        <div style="display:grid;grid-template-columns:2.4fr 1fr 110px auto;gap:.5rem;align-items:end">
+        <div class="dropzone" onclick="document.getElementById('est-input').click()">
+            <i class="fas fa-file-excel" style="font-size:1.5rem;color:#16a34a"></i>
+            <p style="margin:.35rem 0 0;font-size:.875rem;font-weight:500">Clique ou arraste a planilha de vagas estaduais (.xlsx)</p>
+            <p style="font-size:.78rem;color:#94a3b8;margin-top:.2rem">Lê as colunas "Unidade Escolar" e "Etapa" (uma linha por estudante) ou uma tabela escola × série. Cada escola/etapa vira a quantidade de vagas. Nome, CPF e nascimento são ignorados.</p>
+            <input type="file" id="est-input" accept=".xlsx,.xlsm" onchange="importarEstaduais(this)"/>
+        </div>
+        <div id="est-status" style="font-size:.85rem;margin:.6rem 0 .2rem"></div>
+        <details style="margin-top:.6rem">
+        <summary style="cursor:pointer;font-size:.82rem;font-weight:600;color:#475569">Ajustar ou adicionar uma vaga à mão</summary>
+        <div style="display:grid;grid-template-columns:2.4fr 1fr 110px auto;gap:.5rem;align-items:end;margin-top:.6rem">
             <div class="form-group" style="margin:0"><label class="form-label">Escola estadual</label>
                 <select class="form-select" id="est-escola"><option value="">Selecione…</option></select></div>
             <div class="form-group" style="margin:0"><label class="form-label">Série</label>
@@ -57,6 +66,7 @@
                        onkeydown="if(event.key==='Enter')adicionarEstadual()"/></div>
             <button class="btn btn-primary" onclick="adicionarEstadual()" title="Adicionar"><i class="fas fa-plus"></i></button>
         </div>
+        </details>
         <div id="est-lista" style="margin-top:1rem"></div>
     </div>
 </div>
@@ -72,8 +82,11 @@
         <div style="background:#eff6ff;border:1px solid #93c5fd;border-radius:8px;padding:.75rem 1rem;margin-bottom:1rem;font-size:.82rem;color:#1e40af;line-height:1.6">
             <i class="fas fa-robot"></i> <strong>Como a IA decide:</strong>
             quem está na última série da unidade vai para a seguinte (GT 5 → 1º ano, 4º → 5º, 5º → 6º, 8º → 9º, GT 3 → GT 4…). O <strong>9º ano</strong> vai sempre para o <strong>1º ano do ensino médio</strong>, em escola <strong>estadual</strong> (a mais próxima com vaga para a turma inteira).
-            A turma <strong>inteira</strong> vai para a mesma escola. Prioridade: 🏛️ estadual no mesmo bairro → 🏛️ estadual próxima →
-            🏫 municipal no mesmo bairro → 🏫 municipal próxima. Vagas do ano seguinte = capacidade total da série menos quem sobe dentro da própria escola.
+            A turma <strong>inteira</strong> vai para a mesma escola.
+            <strong>1º as vagas estaduais</strong> (mesmo bairro → bairro próximo → mais longe).
+            <strong>Só depois</strong>, as turmas que não couberam em nenhuma vaga estadual vão para escola <strong>municipal no mesmo bairro ou em bairro próximo</strong> — municipal distante nunca é sugerida.
+            Vagas do ano seguinte = capacidade total da série menos quem sobe dentro da própria escola.<br>
+            <i class="fas fa-pen"></i> <strong>Antes de gerar o Excel você pode trocar o destino de qualquer turma</strong> pelo seletor de cada linha.
         </div>
         <button class="btn btn-green" id="btn-analisar" onclick="executarAnalise()"><i class="fas fa-robot"></i> Executar análise</button>
         <div id="analise-status" style="margin-top:.75rem;font-size:.85rem"></div>
@@ -81,8 +94,9 @@
 
     <div class="card" id="resultado-card" style="display:none">
         <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:.5rem;margin-bottom:1rem">
-            <div class="card-title" style="margin-bottom:0"><i class="fas fa-check-circle" style="color:#10b981"></i> Alocações sugeridas</div>
+            <div class="card-title" style="margin-bottom:0"><i class="fas fa-check-circle" style="color:#10b981"></i> Alocações sugeridas — revise e troque se precisar</div>
             <div style="display:flex;gap:.5rem;flex-wrap:wrap">
+                <button class="btn btn-outline" id="btn-refazer" onclick="refazerAutomatico()" style="display:none"><i class="fas fa-undo"></i> Desfazer minhas trocas</button>
                 <button class="btn btn-outline" onclick="baixarExcel()"><i class="fas fa-download"></i> Baixar Excel</button>
                 <button class="btn btn-blue" onclick="exportarDrive()"><i class="fas fa-cloud-upload-alt"></i> Exportar para o Drive</button>
             </div>
