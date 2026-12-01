@@ -3,6 +3,7 @@ from flask import Blueprint, render_template, request, jsonify, send_file, curre
 
 from app.logic.parser_vagas_pdf import parse_vagas_pdf, get_resumo_vagas
 from app.logic.parser_alunos_html import parse_estudantes_html
+from app.logic.parser_vagas_estaduais import ler_vagas_estaduais_xlsx
 from app.logic.progressao_engine import processar
 from app.logic.excel_progressao import gerar_excel_progressao
 from app.logic.projecao_engine import calcular_projecao, inventario_salas
@@ -72,14 +73,41 @@ def importar_vagas_pdf():
 def escolas_estaduais():
     return jsonify(listar_estaduais())
 
+@main_bp.route('/api/importar_vagas_estaduais', methods=['POST'])
+def importar_vagas_estaduais():
+    """Lê a planilha .xlsx de vagas estaduais (só contagens; nada é guardado no servidor)."""
+    arquivo = request.files.get('file')
+    if not arquivo:
+        return jsonify({'success': False, 'error': 'Nenhum arquivo enviado'}), 400
+    try:
+        dados = ler_vagas_estaduais_xlsx(arquivo.read())
+    except ValueError as e:
+        return jsonify({'success': False, 'error': str(e)}), 400
+    except Exception as e:
+        return jsonify({'success': False, 'error': f'Não consegui ler a planilha: {e}'}), 400
+    return jsonify({'success': True, **dados})
+
+def _escolhas_validas(escolhas):
+    """{id_turma: {'escola','turno'} | None} — descarta o que vier mal formado."""
+    ok = {}
+    for k, v in (escolhas or {}).items():
+        if v is None:
+            ok[str(k)] = None
+        elif isinstance(v, dict) and v.get('escola') and v.get('turno'):
+            ok[str(k)] = {'escola': str(v['escola']), 'turno': str(v['turno'])}
+    return ok or None
+
 @main_bp.route('/api/analisar_progressao', methods=['POST'])
 def analisar_progressao():
     req = request.get_json(silent=True) or {}
     vagas = req.get('vagas') or {}
     if not vagas:
         return jsonify({'success': False, 'error': 'Importe o PDF de vagas primeiro'}), 400
+    alteradas = req.get('alteradas')
     resultado = processar(vagas, req.get('estaduais') or [], req.get('inativas') or [],
-                          _conversoes_validas(req.get('conversoes')))
+                          _conversoes_validas(req.get('conversoes')),
+                          escolhas=_escolhas_validas(req.get('escolhas')),
+                          alteradas=[str(a) for a in alteradas] if isinstance(alteradas, list) else None)
     if not resultado['turmas']:
         return jsonify({'success': False,
                         'error': 'Nenhuma turma de série final encontrada neste PDF'}), 400
