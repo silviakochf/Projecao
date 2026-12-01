@@ -60,20 +60,22 @@
 <div class="step-header" style="margin-top:1.5rem">
     <div class="step-num pending" id="num3">3</div>
     <div><div class="step-title">Projetar as salas do ano seguinte</div>
-         <div class="step-subtitle">Em cada unidade, compara os alunos que sobem de série com as vagas da série seguinte e troca a série de salas que sobram</div></div>
+         <div class="step-subtitle">Em cada unidade, compara os alunos que sobem de série com as vagas da série seguinte e troca a série de salas que sobram. A série de entrada (ex.: 1º ano) sempre mantém suas salas, porque vêm alunos de fora</div></div>
 </div>
 <div class="step-block pending" id="block3">
     <div class="card">
+        <div style="margin-bottom:1.3rem">
+            <div class="form-label" style="margin-bottom:.4rem">Quais unidades analisar?</div>
+            <div style="display:flex;gap:.5rem;flex-wrap:wrap;align-items:center;margin-bottom:.5rem">
+                <input class="form-input" id="u-busca" placeholder="Buscar unidade (ex.: CAIC)" style="max-width:300px" oninput="renderUnidades()"/>
+                <button class="btn btn-outline btn-sm" onclick="marcarVisiveis()">Marcar as que aparecem</button>
+                <button class="btn btn-outline btn-sm" onclick="limparUnidades()">Limpar seleção</button>
+                <span id="u-contagem" style="font-size:.8rem;color:#64748b"></span>
+            </div>
+            <div id="u-lista" class="table-wrap" style="max-height:190px;padding:.4rem .7rem"></div>
+            <div style="font-size:.78rem;color:#94a3b8;margin-top:.3rem">Sem nenhuma unidade marcada, a projeção considera todas.</div>
+        </div>
         <div style="display:flex;flex-direction:column;gap:.9rem;margin-bottom:1.2rem;font-size:.85rem">
-            <label style="display:flex;align-items:flex-start;gap:.6rem">
-                <input type="checkbox" id="p-proteger" style="margin-top:.2rem">
-                <span><strong>Não mexer nas salas do 1º ano da unidade</strong>
-                    <span style="display:block;font-size:.8rem;color:#64748b;line-height:1.55;margin-top:.2rem">
-                        A série de entrada é a primeira que a unidade oferece (o 1º ano numa escola de 1º ao 5º ano). Ela só recebe alunos que vêm de outras unidades, como os do GT 5.<br>
-                        <strong>Desmarcado:</strong> a projeção pode usar essas salas para dar lugar a alunos de outras séries da própria escola, mas o 1º ano fica com menos vagas para quem vem de fora.<br>
-                        <strong>Marcado:</strong> essas vagas ficam como estão, e a projeção resolve menos casos dentro de cada unidade.
-                    </span></span>
-            </label>
             <label style="display:flex;align-items:flex-start;gap:.6rem">
                 <input type="checkbox" id="p-abrir" style="margin-top:.2rem">
                 <span><strong>Permitir que a unidade passe a oferecer uma série nova</strong>

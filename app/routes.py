@@ -183,8 +183,9 @@ def calcular_projecao_api():
     if not vagas:
         return jsonify({'success': False, 'error': 'Importe o PDF de vagas primeiro'}), 400
     p = req.get('params') or {}
+    escolas = [e for e in (p.get('escolas') or []) if isinstance(e, str)]      # vazio = todas as unidades
     params = {'abrir_series': bool(p.get('abrir_series', False)), 'entre_etapas': bool(p.get('entre_etapas', False)),
-              'proteger_entrada': bool(p.get('proteger_entrada', False))}
+              'escolas': escolas}
     try:
         resultado = calcular_projecao(vagas, req.get('inativas') or [], params)
     except Exception as e:
