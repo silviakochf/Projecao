@@ -150,7 +150,7 @@ BAIRROS_PROXIMOS = {
         "BELA VISTA",
         "RIO GRANDE",
         "BARRA DO ARIRIÚ",
-        "PACHECOS"
+        "PACHECO"
     ],
 
     "RIO GRANDE": [
@@ -165,7 +165,7 @@ BAIRROS_PROXIMOS = {
         "ALTO ARIRIÚ",
         "ARIRIÚ DA FORMIGA",
         "BARRA DO ARIRIÚ",
-        "PACHECOS",
+        "PACHECO",
         "RIO GRANDE",
         "BELA VISTA",
         "GUARDA DO CUBATÃO"
@@ -186,12 +186,12 @@ BAIRROS_PROXIMOS = {
     "BARRA DO ARIRIÚ": [
         "ARIRIÚ",
         "ARIRIÚ DA FORMIGA",
-        "PACHECOS",
+        "PACHECO",
         "RIO GRANDE",
         "NOVA PALHOÇA"
     ],
 
-    "PACHECOS": [
+    "PACHECO": [
         "ARIRIÚ",
         "BARRA DO ARIRIÚ",
         "NOVA PALHOÇA",
@@ -200,7 +200,7 @@ BAIRROS_PROXIMOS = {
 
     "PONTE DO IMARUIM": [
         "CENTRO",
-        "PACHECOS"
+        "PACHECO"
     ],
 
     "MORRETE": [
