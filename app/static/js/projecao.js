@@ -1,6 +1,7 @@
 /* projecao.js — tudo fica na memória da página (nada é salvo no servidor). */
 const SERIES = ['GT 0','GT 1','GT 2','GT 3','GT 4','GT 5','1º ANO','2º ANO','3º ANO','4º ANO','5º ANO','6º ANO','7º ANO','8º ANO','9º ANO'];
 let vagasMun = null, inativas = [], salas = [], resultado = null;
+let listaUnidades = [], escolasSel = new Set();
 
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const $ = id => document.getElementById(id);
@@ -8,7 +9,7 @@ const stat = (n, l, cor) => `<div class="stat"><div class="stat-num" style="colo
 const aviso = (t, cor = '#fef9c3', borda = '#fde047', txt = '#854d0e') =>
     `<div style="background:${cor};border:1px solid ${borda};border-radius:8px;padding:.6rem 1rem;margin:.5rem 0;font-size:.82rem;color:${txt}">${t}</div>`;
 
-document.addEventListener('DOMContentLoaded', () => atualizarPassos());
+document.addEventListener('DOMContentLoaded', () => { atualizarPassos(); renderUnidades(); });
 
 function atualizarPassos() {
     const ok = !!vagasMun;
@@ -42,7 +43,7 @@ async function importarPDF(input) {
     } catch (e) { st.innerHTML = `<span style="color:#991b1b">❌ ${esc(e.message)}</span>`; }
 }
 function removerPDF() {
-    vagasMun = null; inativas = []; salas = []; resultado = null;
+    vagasMun = null; inativas = []; salas = []; resultado = null; listaUnidades = []; escolasSel = new Set(); renderUnidades();
     $('pdf-resumo').style.display = 'none'; $('resultado-card').style.display = 'none';
     $('pdf-status').innerHTML = ''; $('calc-status').innerHTML = ''; $('salas-body').innerHTML = '';
     atualizarPassos(); toast('PDF removido — importe um novo');
@@ -54,6 +55,7 @@ async function carregarSalas() {
     if (!d.success) { toast(d.error, false); return; }
     salas = d.salas;
     const unidades = [...new Set(salas.map(s => s.escola))].sort();
+    listaUnidades = unidades; escolasSel = new Set(); $('u-busca').value = ''; renderUnidades();
     $('f-escola').innerHTML = '<option value="">Todas as unidades</option>' + unidades.map(u => `<option>${esc(u)}</option>`).join('');
     $('f-serie').innerHTML = '<option value="">Todas as séries</option>' + SERIES.filter(s => salas.some(x => x.serie === s)).map(s => `<option>${s}</option>`).join('');
     const comArea = salas.filter(s => s.area_m2 > 0), dif = comArea.filter(s => s.diferenca !== 0);
@@ -82,13 +84,30 @@ function renderSalas() {
         '. O número entre parênteses é a diferença entre o relatório e o calculado.';
 }
 
+/* ── Passo 3: escolher as unidades ── */
+const semAcento = t => String(t).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+function renderUnidades() {
+    const q = semAcento($('u-busca').value.trim());
+    const visiveis = listaUnidades.map((u, i) => [u, i]).filter(([u]) => !q || semAcento(u).includes(q));
+    $('u-lista').innerHTML = visiveis.length ? visiveis.map(([u, i]) =>
+        `<label style="display:flex;align-items:center;gap:.5rem;padding:.18rem 0;font-size:.83rem"><input type="checkbox" ${escolasSel.has(u) ? 'checked' : ''} onchange="toggleUnidade(${i}, this.checked)"> ${esc(u)}</label>`).join('')
+        : '<div style="font-size:.82rem;color:#94a3b8">Nenhuma unidade com esse nome.</div>';
+    $('u-contagem').textContent = escolasSel.size ? `${escolasSel.size} de ${listaUnidades.length} unidades marcadas` : `Todas as ${listaUnidades.length} unidades`;
+}
+function toggleUnidade(i, marcada) { const u = listaUnidades[i]; marcada ? escolasSel.add(u) : escolasSel.delete(u); renderUnidades(); }
+function marcarVisiveis() {
+    const q = semAcento($('u-busca').value.trim());
+    listaUnidades.filter(u => !q || semAcento(u).includes(q)).forEach(u => escolasSel.add(u)); renderUnidades();
+}
+function limparUnidades() { escolasSel = new Set(); renderUnidades(); }
+
 /* ── Passo 3: projeção ── */
 async function calcularProjecao() {
     if (!vagasMun) return toast('Importe o PDF de vagas primeiro', false);
     const btn = $('btn-calc'); btnLoading(btn, 'Calculando…'); $('calc-status').innerHTML = '';
     try {
         const d = await postJSON('/api/calcular_projecao', { vagas: vagasMun, inativas,
-            params: { abrir_series: $('p-abrir').checked, entre_etapas: $('p-etapas').checked, proteger_entrada: $('p-proteger').checked } });
+            params: { abrir_series: $('p-abrir').checked, entre_etapas: $('p-etapas').checked, escolas: [...escolasSel] } });
         if (!d.success) { $('calc-status').innerHTML = `<span style="color:#991b1b">❌ ${esc(d.error)}</span>`; return; }
         resultado = d; $('resultado-card').style.display = '';
         renderResultado(); atualizarPassos(); toast('Projeção calculada!');
@@ -111,7 +130,6 @@ function renderResultado() {
         stat(`${R.nao_cabem_antes} → ${R.nao_cabem_depois}`, 'Alunos que não cabem na própria unidade (antes → depois)', R.nao_cabem_depois < R.nao_cabem_antes ? '#065f46' : '#b45309') +
         stat(R.salas_convertidas, `Salas que mudam de série (${R.unidades_alteradas} de ${R.unidades} unidades)`, '#1e40af') +
         stat(R.abrem_serie_nova, `Unidades que abrem série nova (${R.alunos_que_continuam} alunos continuam nelas)`, '#5b21b6') +
-        stat(R.vagas_entrada_retiradas, 'Vagas tiradas de séries de entrada (menos vagas p/ alunos de fora)', R.vagas_entrada_retiradas ? '#b45309' : '#065f46') +
         stat(`${R.sobra_antes} → ${R.sobra_depois}`, 'Vagas livres para alunos de outras unidades (antes → depois)', '#0a192f');
     $('res-avisos').innerHTML = (resultado.avisos || []).map(t => aviso('⚠️ ' + esc(t))).join('');
 
@@ -124,7 +142,7 @@ function renderResultado() {
             `${esc(c.serie_antes)} → <strong>${esc(c.serie_nova)}</strong>`, `${c.vagas_antes} → <strong>${c.vagas_novas}</strong>`,
             c.abre_serie_nova ? '<span class="badge badge-purple">sim</span>' : 'não',
             `<span style="font-size:.78rem;color:#475569">${esc(c.motivo)}</span>`,
-            `<span style="font-size:.78rem;color:${c.reduz_entrada ? '#b45309' : '#64748b'}">${esc(c.origem)}</span>`]),
+            `<span style="font-size:.78rem;color:${'#64748b'}">${esc(c.origem)}</span>`]),
         'Nenhuma sala precisa mudar de série com as regras atuais.', 440);
 
     const rotulo = b => b.aberta ? '<span class="badge badge-purple">série aberta</span>' : (b.mudou ? '<span class="badge badge-green">alterada</span>' : '');
