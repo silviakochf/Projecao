@@ -85,36 +85,191 @@ OVERRIDES_BAIRRO = {
 
 # Bairros vizinhos, do mais próximo ao mais distante (o inverso é deduzido sozinho).
 BAIRROS_PROXIMOS = {
-    "PASSA VINTE":         ["CENTRO", "BELA VISTA", "PRAIA DE FORA", "JARDIM ELDORADO"],
-    "CENTRO":              ["PASSA VINTE", "BELA VISTA", "NOVA PALHOÇA", "JARDIM ELDORADO"],
-    "BELA VISTA":          ["CENTRO", "JARDIM ELDORADO", "FREI DAMIÃO", "PASSA VINTE"],
-    "ARIRIÚ":              ["ALTO ARIRIÚ", "BARRA DO ARIRIÚ", "ARIRIÚ DA FORMIGA", "MORRETE", "PONTE DO IMARUIM"],
-    "ALTO ARIRIÚ":         ["ARIRIÚ", "BARRA DO ARIRIÚ"],
-    "ARIRIÚ DA FORMIGA":   ["ARIRIÚ", "ALTO ARIRIÚ", "BARRA DO ARIRIÚ"],
-    "BARRA DO ARIRIÚ":     ["ARIRIÚ", "PACHECO", "RIO GRANDE", "NOVA PALHOÇA", "PONTE DO IMARUIM"],
-    "NOVA PALHOÇA":        ["RIO GRANDE", "BARRA DO ARIRIÚ", "CENTRO", "BELA VISTA"],
-    "RIO GRANDE":          ["NOVA PALHOÇA", "BARRA DO ARIRIÚ", "BELA VISTA"],
-    "CAMINHO NOVO":        ["BREJARU", "SÃO SEBASTIÃO", "CENTRO", "PASSA VINTE"],
-    "SÃO SEBASTIÃO":       ["CAMINHO NOVO", "BREJARU", "CENTRO"],
-    "FREI DAMIÃO":         ["JARDIM ELDORADO", "BELA VISTA", "CENTRO"],
-    "JARDIM ELDORADO":     ["FREI DAMIÃO", "BELA VISTA", "CENTRO", "PASSA VINTE"],
-    "PRAIA DE FORA":       ["PASSA VINTE", "FURADINHO", "GUARDA DO CUBATÃO", "CENTRO"],
-    "FURADINHO":           ["PRAIA DE FORA", "GUARDA DO CUBATÃO", "PASSA VINTE"],
-    "GUARDA DO CUBATÃO":   ["FURADINHO", "PRAIA DE FORA"],
-    "PACHECO":             ["PONTE DO IMARUIM", "BARRA DO ARIRIÚ", "ARIRIÚ", "CENTRO", "BELA VISTA"],
-    "PONTE DO IMARUIM":    ["PACHECO", "ARIRIÚ", "BARRA DO ARIRIÚ"],
-    "ENSEADA DO BRITO":    ["PINHEIRA", "ENSEADA DA PINHEIRA", "GUARDA DO EMBAÚ"],
-    "PINHEIRA":            ["ENSEADA DO BRITO", "ENSEADA DA PINHEIRA", "PRAIA DO SONHO"],
-    "ENSEADA DA PINHEIRA": ["PINHEIRA", "ENSEADA DO BRITO", "PRAIA DO SONHO"],
-    "PRAIA DO SONHO":      ["ENSEADA DA PINHEIRA", "PINHEIRA"],
-    "BREJARU":             ["CAMINHO NOVO", "SÃO SEBASTIÃO", "CENTRO"],
-    "MORRETE":             ["ARIRIÚ", "BARRA DO ARIRIÚ", "PONTE DO IMARUIM"],
-    "ALBARDÃO":            ["TRÊS BARRAS", "RINCÃO"],
-    "TRÊS BARRAS":         ["ALBARDÃO", "RINCÃO"],
-    "RINCÃO":              ["GUARDA DO EMBAÚ", "ALBARDÃO", "TRÊS BARRAS"],
-    "GUARDA DO EMBAÚ":     ["RINCÃO", "ENSEADA DO BRITO"],
-}
+    # REGIÃO CENTRAL
+    "CENTRO": [
+        "PASSA VINTE",
+        "CAMINHO NOVO",
+        "PONTE DO IMARUIM",
+        "PAGANI",
+        "BREJARU"
+    ],
 
+    "PASSA VINTE": [
+        "CENTRO",
+        "PAGANI",
+        "JARDIM ELDORADO",
+        "CAMINHO NOVO",
+        "BELA VISTA"
+    ],
+
+    "CAMINHO NOVO": [
+        "CENTRO",
+        "PASSA VINTE",
+        "BREJARU",
+        "SÃO SEBASTIÃO"
+    ],
+
+    "BREJARU": [
+        "CAMINHO NOVO",
+        "SÃO SEBASTIÃO",
+        "CENTRO",
+        "FREI DAMIÃO",
+        "JARDIM ELDORADO"
+    ],
+
+    "SÃO SEBASTIÃO": [
+        "CAMINHO NOVO",
+        "BREJARU",
+        "MADRI",
+        "PEDRA BRANCA"
+    ],
+
+    "FREI DAMIÃO": [
+        "BREJARU",
+        "JARDIM ELDORADO"
+    ],
+
+    "JARDIM ELDORADO": [
+        "FREI DAMIÃO",
+        "PASSA VINTE",
+        "BREJARU",
+        "PAGANI"
+    ],
+
+    # REGIÃO DE BELA VISTA / NOVA PALHOÇA
+    "BELA VISTA": [
+        "PASSA VINTE",
+        "PAGANI",
+        "NOVA PALHOÇA",
+        "RIO GRANDE",
+        "ARIRIÚ"
+    ],
+
+    "NOVA PALHOÇA": [
+        "BELA VISTA",
+        "RIO GRANDE",
+        "BARRA DO ARIRIÚ",
+        "PACHECOS"
+    ],
+
+    "RIO GRANDE": [
+        "NOVA PALHOÇA",
+        "BARRA DO ARIRIÚ",
+        "BELA VISTA",
+        "ARIRIÚ"
+    ],
+
+    # REGIÃO DO ARIRIÚ
+    "ARIRIÚ": [
+        "ALTO ARIRIÚ",
+        "ARIRIÚ DA FORMIGA",
+        "BARRA DO ARIRIÚ",
+        "PACHECOS",
+        "RIO GRANDE",
+        "BELA VISTA",
+        "GUARDA DO CUBATÃO"
+    ],
+
+    "ALTO ARIRIÚ": [
+        "ARIRIÚ",
+        "ARIRIÚ DA FORMIGA",
+        "GUARDA DO CUBATÃO"
+    ],
+
+    "ARIRIÚ DA FORMIGA": [
+        "ARIRIÚ",
+        "ALTO ARIRIÚ",
+        "BARRA DO ARIRIÚ"
+    ],
+
+    "BARRA DO ARIRIÚ": [
+        "ARIRIÚ",
+        "ARIRIÚ DA FORMIGA",
+        "PACHECOS",
+        "RIO GRANDE",
+        "NOVA PALHOÇA"
+    ],
+
+    "PACHECOS": [
+        "ARIRIÚ",
+        "BARRA DO ARIRIÚ",
+        "NOVA PALHOÇA",
+        "BELA VISTA"
+    ],
+
+    "PONTE DO IMARUIM": [
+        "CENTRO",
+        "PACHECOS"
+    ],
+
+    "MORRETE": [
+        "ARIRIÚ",
+        "ALTO ARIRIÚ"
+    ],
+
+    # REGIÃO LITORÂNEA NORTE
+    "PRAIA DE FORA": [
+        "FURADINHO",
+        "GUARDA DO CUBATÃO"
+    ],
+
+    "FURADINHO": [
+        "PRAIA DE FORA",
+        "GUARDA DO CUBATÃO"
+    ],
+
+    "GUARDA DO CUBATÃO": [
+        "FURADINHO",
+        "PRAIA DE FORA",
+        "ARIRIÚ",
+        "ALTO ARIRIÚ"
+    ],
+
+    # REGIÃO DA ENSEADA / PINHEIRA
+    "ENSEADA DO BRITO": [
+        "PINHEIRA",
+        "ENSEADA DA PINHEIRA"
+    ],
+
+    "PINHEIRA": [
+        "ENSEADA DO BRITO",
+        "ENSEADA DA PINHEIRA",
+        "PRAIA DO SONHO"
+    ],
+
+    "ENSEADA DA PINHEIRA": [
+        "ENSEADA DO BRITO",
+        "PINHEIRA",
+        "PRAIA DO SONHO"
+    ],
+
+    "PRAIA DO SONHO": [
+        "PINHEIRA",
+        "ENSEADA DA PINHEIRA"
+    ],
+
+    # REGIÃO SUL
+    "ALBARDÃO": [
+        "TRÊS BARRAS",
+        "RINCÃO"
+    ],
+
+    "TRÊS BARRAS": [
+        "ALBARDÃO",
+        "RINCÃO"
+    ],
+
+    "RINCÃO": [
+        "ALBARDÃO",
+        "TRÊS BARRAS",
+        "GUARDA DO EMBAÚ"
+    ],
+
+    "GUARDA DO EMBAÚ": [
+        "RINCÃO",
+        "ENSEADA DO BRITO"
+    ]
+}
 
 # ── utilitários ────────────────────────────────────────────────
 def _sem_acento(s: str) -> str:
