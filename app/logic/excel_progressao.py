@@ -48,12 +48,29 @@ def _tabela(ws, linha, cabecalho, linhas, larguras, cor_linha=None, centro=()):
     ws.auto_filter.ref = f'A{linha}:{get_column_letter(len(cabecalho))}{linha + max(len(linhas), 1)}'
 
 
+def _observacao(t, s) -> str:
+    """Coluna Observação: turno diferente, troca manual e vagas acima do limite."""
+    if not s:
+        return 'deixada sem destino à mão' if t.get('manual') else 'ver aba "Sem vaga"'
+    partes = []
+    if t.get('manual'):
+        partes.append('ALTERADO À MÃO')
+    if t.get('excede'):
+        partes.append(f"passa {t['excede']} da vaga")
+    if s['turno_diferente']:
+        partes.append('turno diferente do atual')
+    if s['tipo'] == 'MUNICIPAL':
+        partes.append('vaga municipal (sem vaga estadual disponível)')
+    return '; '.join(partes)
+
+
 def gerar_excel_progressao(resultado: dict) -> io.BytesIO:
     turmas, destinos, r = resultado['turmas'], resultado.get('destinos', []), resultado['resumo']
     agora = datetime.now().strftime('%d/%m/%Y %H:%M')
     sub = (f"Gerado em {agora}  |  {r['turmas']} turmas / {r['alunos']} alunos  |  "
            f"alocadas: {r['turmas_alocadas']} ({r['estadual']} estadual, {r['municipal']} municipal)  |  "
-           f"sem vaga: {r['sem_vaga']} turmas / {r['alunos_sem_vaga']} alunos")
+           f"sem vaga: {r['sem_vaga']} turmas / {r['alunos_sem_vaga']} alunos"
+           + (f"  |  alteradas à mão: {r['alteradas_manual']}" if r.get('alteradas_manual') else ''))
     wb = Workbook()
 
     # 1) Progressão — uma linha por turma
@@ -67,15 +84,16 @@ def gerar_excel_progressao(resultado: dict) -> io.BytesIO:
                        s['escola'] if s else '— SEM VAGA PARA A TURMA INTEIRA —',
                        s['tipo'] if s else '', s['bairro'] if s else '', td,
                        s['proximidade_rotulo'] if s else '', s['vagas_disponiveis'] if s else '',
-                       ('turno diferente do atual' if s and s['turno_diferente'] else '') if s else 'ver aba "Sem vaga"'])
+                       _observacao(t, s)])
     _titulo(ws, 'O', 'PROGRESSÃO DE ALUNOS — SUGESTÃO AUTOMÁTICA', sub)
     def cor(v):
         if not v[9]: return VERMELHO
+        if 'passa' in v[14]: return LARANJA
         return COR_PROX.get({'Mesmo bairro': 'mesmo', 'Bairro próximo': 'proximo'}.get(v[12], 'distante'))
     _tabela(ws, 4, ['#', 'Escola de origem', 'Bairro origem', 'Turma', 'Série atual', 'Série destino', 'Turno',
                     'Alunos', 'Escola de destino', 'Tipo', 'Bairro destino', 'Turno no destino', 'Proximidade',
                     'Vagas do destino (antes)', 'Observação'],
-            linhas, [5, 42, 18, 14, 10, 26, 10, 8, 44, 12, 18, 14, 16, 14, 24], cor, centro=(0, 4, 5, 6, 7, 9, 11, 12, 13))
+            linhas, [5, 42, 18, 14, 10, 26, 10, 8, 44, 12, 18, 14, 16, 14, 36], cor, centro=(0, 4, 5, 6, 7, 9, 11, 12, 13))
 
     # 2) Por escola de destino
     wd = wb.create_sheet('Por escola de destino')
