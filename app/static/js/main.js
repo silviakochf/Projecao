@@ -28,7 +28,14 @@ async function postJSON(url,body){
 }
 async function postForm(url,fd){
     const r=await fetch(url,{method:'POST',body:fd});
-    return r.json();
+    const txt=await r.text();
+    try{return JSON.parse(txt);}
+    catch(e){
+        const msg=r.status===413?'Arquivo grande demais para o servidor.'
+            :[502,503,504].includes(r.status)?'O servidor demorou demais ou reiniciou (HTTP '+r.status+'). Tente novamente.'
+            :'O servidor devolveu um erro inesperado (HTTP '+r.status+').';
+        return {success:false,error:msg};
+    }
 }
 async function downloadBlob(url,body,filename){
     const r=await fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
