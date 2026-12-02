@@ -97,7 +97,7 @@ print('\n4) O aplicativo inicia?')
 try:
     from run import app
     rotas = {r.rule for r in app.url_map.iter_rules()}
-    falta = [r for r in ('/progressao', '/projecao', '/cartas', '/api/cartas/preparar', '/api/calcular_projecao', '/api/importar_vagas_estaduais') if r not in rotas]
+    falta = [r for r in ('/progressao', '/projecao', '/cartas', '/api/cartas/preparar', '/api/calcular_projecao', '/api/exportar_excel_projecao', '/api/importar_vagas_estaduais') if r not in rotas]
     if falta:
         print(f'   {ERRO} rotas ausentes: {falta}'); problemas.append('routes.py está desatualizado: copie de novo do zip.')
     else:
