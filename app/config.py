@@ -9,3 +9,4 @@ class Config:
     )
     DRIVE_FOLDER_PROGRESSAO = "1dfULMNbu0-83A-Di7dtlxrSm3_MQ1X1k"
     DRIVE_FOLDER_CARTAS      = "13C4IZYrMMIioMz2ymYaP29C3SCFJu8gR"
+    DRIVE_FOLDER_PROJECAO = "1ZdcAcncLtgSfo53g37xqAngiwcurcyUw"

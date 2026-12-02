@@ -192,13 +192,33 @@ def calcular_projecao_api():
         return jsonify({'success': False, 'error': f'Não consegui calcular a projeção: {e}'}), 500
     return jsonify({'success': True, **resultado})
 
-@main_bp.route('/api/baixar_excel_projecao', methods=['POST'])
-def baixar_excel_projecao():
+def _excel_projecao_do_pedido():
     resultado = (request.get_json(silent=True) or {}).get('resultado') or {}
     if not resultado.get('resumo'):
+        return None, None
+    return gerar_excel_projecao(resultado), f"projecao_salas_{datetime.now().strftime('%d-%m-%Y_%H%M')}.xlsx"
+
+@main_bp.route('/api/baixar_excel_projecao', methods=['POST'])
+def baixar_excel_projecao():
+    buf, nome = _excel_projecao_do_pedido()
+    if buf is None:
         return jsonify({'success': False, 'error': 'Calcule a projeção primeiro'}), 400
-    return send_file(gerar_excel_projecao(resultado), as_attachment=True, mimetype=XLSX,
-                     download_name=f"projecao_salas_{datetime.now().strftime('%d-%m-%Y_%H%M')}.xlsx")
+    return send_file(buf, as_attachment=True, mimetype=XLSX, download_name=nome)
+
+@main_bp.route('/api/exportar_excel_projecao', methods=['POST'])
+def exportar_excel_projecao():
+    buf, nome = _excel_projecao_do_pedido()
+    if buf is None:
+        return jsonify({'success': False, 'error': 'Calcule a projeção primeiro'}), 400
+    pasta = current_app.config.get('DRIVE_FOLDER_PROJECAO')       # a pasta vem só da configuração, nunca da página
+    if not pasta:
+        return jsonify({'success': False, 'error': 'A subpasta da Projeção no Drive ainda não foi configurada '
+                        '(DRIVE_FOLDER_PROJECAO em app/config.py ou no .env). Use "Baixar Excel" enquanto isso.'}), 400
+    r = upload_to_drive(buf.getvalue(), nome, pasta, XLSX)
+    if r.get('success'):
+        return jsonify({'success': True, 'fileId': r.get('fileId'), 'filename': nome})
+    buf.seek(0)                                   # Drive indisponível -> baixa o arquivo
+    return send_file(buf, as_attachment=True, download_name=nome, mimetype=XLSX)
 
 
 # ══ CARTAS: uma carta por criança (nada é salvo no servidor) ════
