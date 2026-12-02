@@ -71,6 +71,28 @@ def _sala_e_area(resto: str):
 
 
 def _linhas_do_pdf(src):
+    """Usa pypdfium2 (~10x mais rápido; essencial em servidores fracos como o plano free do Render).
+    Se não estiver instalado, cai para o pypdf (mesmo resultado, só mais lento)."""
+    if hasattr(src, 'read'):
+        src = src.read()
+    try:
+        import pypdfium2 as pdfium
+    except ImportError:
+        pdfium = None
+
+    if pdfium is not None:
+        pdf = pdfium.PdfDocument(bytes(src) if isinstance(src, (bytes, bytearray)) else src)
+        try:
+            for pagina in pdf:
+                tp = pagina.get_textpage()
+                texto = tp.get_text_range().replace('\r\n', '\n')
+                tp.close()
+                pagina.close()
+                yield [l.strip() for l in texto.split('\n') if l.strip()]
+        finally:
+            pdf.close()
+        return
+
     from pypdf import PdfReader
     if isinstance(src, (bytes, bytearray)):
         src = io.BytesIO(src)
