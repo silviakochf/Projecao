@@ -178,3 +178,18 @@ async function baixarExcel() {
     try { await downloadBlob('/api/baixar_excel_projecao', { resultado }, 'projecao_salas.xlsx'); toast('Excel gerado!'); }
     catch (e) { toast('Erro ao gerar o Excel: ' + e.message, false); }
 }
+
+async function exportarDrive(ev) {
+    if (!resultado) return toast('Calcule a projeção primeiro', false);
+    const btn = ev.target.closest('button'); btnLoading(btn, 'Enviando…');
+    try {
+        const r = await fetch('/api/exportar_excel_projecao', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ resultado }) });
+        if ((r.headers.get('content-type') || '').includes('application/json')) {
+            const d = await r.json(); d.success ? toast('✅ Excel enviado para o Drive!') : toast('❌ ' + d.error, false);
+        } else {
+            const a = document.createElement('a'); a.href = URL.createObjectURL(await r.blob());
+            a.download = `projecao_salas_${new Date().toISOString().slice(0, 10)}.xlsx`; a.click(); URL.revokeObjectURL(a.href);
+            toast('Drive indisponível — o Excel foi baixado no computador', false);
+        }
+    } catch (e) { toast('❌ ' + e.message, false); } finally { btnRestore(btn); }
+}
