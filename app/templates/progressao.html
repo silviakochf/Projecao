@@ -11,12 +11,12 @@
 </div>
 <div class="step-block" id="block1">
     <div class="card">
-        <div class="card-title"><i class="fas fa-file-pdf" style="color:#ef4444"></i> PDF de vagas (escolas e CEIs)</div>
+        <div class="card-title"><i class="fas fa-file-pdf" style="color:#b91c1c"></i> PDF de vagas (escolas e CEIs)</div>
         <div id="pdf-upload">
             <div class="dropzone" onclick="document.getElementById('pdf-input').click()">
-                <i class="fas fa-cloud-upload-alt" style="font-size:1.5rem;color:#94a3b8"></i>
+                <i class="fas fa-cloud-upload-alt" style="font-size:1.5rem;color:#64748b"></i>
                 <p style="margin:.35rem 0 0;font-size:.875rem;font-weight:500">Clique ou arraste o PDF de vagas</p>
-                <p style="font-size:.78rem;color:#94a3b8;margin-top:.2rem">Capacidade total = vagas ocupadas + não ocupadas (lido do relatório)</p>
+                <p style="font-size:.78rem;color:#64748b;margin-top:.2rem">Capacidade total = vagas ocupadas + não ocupadas (lido do relatório)</p>
                 <input type="file" id="pdf-input" accept=".pdf" onchange="importarPDF(this)"/>
             </div>
         </div>
@@ -48,9 +48,9 @@
     <div class="card">
         <div class="card-title"><i class="fas fa-school" style="color:#7c3aed"></i> Vagas estaduais (não ficam salvas)</div>
         <div class="dropzone" onclick="document.getElementById('est-input').click()">
-            <i class="fas fa-file-excel" style="font-size:1.5rem;color:#16a34a"></i>
+            <i class="fas fa-file-excel" style="font-size:1.5rem;color:#15803d"></i>
             <p style="margin:.35rem 0 0;font-size:.875rem;font-weight:500">Clique ou arraste a planilha de vagas estaduais (.xlsx)</p>
-            <p style="font-size:.78rem;color:#94a3b8;margin-top:.2rem">Lê as colunas "Unidade Escolar" e "Etapa" (uma linha por estudante) ou uma tabela escola × série. Cada escola/etapa vira a quantidade de vagas. Nome, CPF e nascimento são ignorados.</p>
+            <p style="font-size:.78rem;color:#64748b;margin-top:.2rem">Lê as colunas "Unidade Escolar" e "Etapa" (uma linha por estudante) ou uma tabela escola × série. Cada escola/etapa vira a quantidade de vagas. Nome, CPF e nascimento são ignorados.</p>
             <input type="file" id="est-input" accept=".xlsx,.xlsm" onchange="importarEstaduais(this)"/>
         </div>
         <div id="est-status" style="font-size:.85rem;margin:.6rem 0 .2rem"></div>
@@ -94,7 +94,7 @@
 
     <div class="card" id="resultado-card" style="display:none">
         <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:.5rem;margin-bottom:1rem">
-            <div class="card-title" style="margin-bottom:0"><i class="fas fa-check-circle" style="color:#10b981"></i> Alocações sugeridas — revise e troque se precisar</div>
+            <div class="card-title" style="margin-bottom:0"><i class="fas fa-check-circle" style="color:#047857"></i> Alocações sugeridas — revise e troque se precisar</div>
             <div style="display:flex;gap:.5rem;flex-wrap:wrap">
                 <button class="btn btn-outline" id="btn-refazer" onclick="refazerAutomatico()" style="display:none"><i class="fas fa-undo"></i> Desfazer minhas trocas</button>
                 <button class="btn btn-outline" onclick="baixarExcel()"><i class="fas fa-download"></i> Baixar Excel</button>
