@@ -5,11 +5,11 @@
 
 <!-- Importar PDF municipal -->
 <div class="card">
-  <div class="card-title"><i class="fas fa-file-pdf" style="color:#ef4444"></i> Importar PDF de Vagas Municipais</div>
+  <div class="card-title"><i class="fas fa-file-pdf" style="color:#b91c1c"></i> Importar PDF de Vagas Municipais</div>
   <div class="dropzone" id="dropzone-pdf" onclick="document.getElementById('pdf-input').click()">
     <div style="font-size:2rem;margin-bottom:.5rem">📄</div>
     <p style="font-weight:500">Arraste o PDF de vagas ou clique para selecionar</p>
-    <p style="font-size:.8rem;color:#94a3b8">Relatório EducarWEB — vagas por série e turno</p>
+    <p style="font-size:.8rem;color:#64748b">Relatório EducarWEB — vagas por série e turno</p>
     <input type="file" id="pdf-input" accept=".pdf" onchange="importarPDF(this)"/>
   </div>
   <div id="pdf-status" style="margin-top:.75rem;font-size:.875rem"></div>
@@ -51,7 +51,7 @@
       </thead>
       <tbody id="vagas-tbody"></tbody>
     </table>
-    <div id="vagas-empty" style="text-align:center;padding:2rem;color:#94a3b8;display:none">Nenhuma vaga carregada ainda.</div>
+    <div id="vagas-empty" style="text-align:center;padding:2rem;color:#64748b;display:none">Nenhuma vaga carregada ainda.</div>
   </div>
 </div>
 {% endblock %}
