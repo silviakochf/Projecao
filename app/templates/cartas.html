@@ -24,7 +24,7 @@
             <div class="form-group" style="margin:0"><label class="form-label">Cargo</label><input class="form-input" id="cfg-cargo" oninput="aoMudarTexto()"/></div>
         </div>
         <div style="margin-top:.9rem;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:.5rem">
-            <span style="font-size:.76rem;color:#94a3b8"><i class="fas fa-save"></i> O texto fica guardado neste navegador para o próximo ano.</span>
+            <span style="font-size:.76rem;color:#64748b"><i class="fas fa-save"></i> O texto fica guardado neste navegador para o próximo ano.</span>
             <button class="btn btn-outline btn-sm" onclick="restaurarTexto()"><i class="fas fa-undo"></i> Restaurar texto padrão</button>
         </div>
     </div>
@@ -40,18 +40,18 @@
             <div>
                 <div class="card-title" style="margin-bottom:.5rem"><i class="fas fa-file-code" style="color:#2563eb"></i> HTML dos estudantes</div>
                 <div class="dropzone" onclick="document.getElementById('html-input').click()">
-                    <i class="fas fa-users" style="font-size:1.4rem;color:#94a3b8"></i>
+                    <i class="fas fa-users" style="font-size:1.4rem;color:#64748b"></i>
                     <p id="html-nome" style="margin:.35rem 0 0;font-size:.85rem;font-weight:500">Clique ou arraste o HTML</p>
-                    <p style="font-size:.74rem;color:#94a3b8;margin-top:.15rem">"Relatório de Estudantes Matriculados" da escola</p>
+                    <p style="font-size:.74rem;color:#64748b;margin-top:.15rem">"Relatório de Estudantes Matriculados" da escola</p>
                     <input type="file" id="html-input" accept=".html,.htm" onchange="escolherArquivo('html', this)"/>
                 </div>
             </div>
             <div>
-                <div class="card-title" style="margin-bottom:.5rem"><i class="fas fa-file-excel" style="color:#16a34a"></i> Excel da progressão (IA)</div>
+                <div class="card-title" style="margin-bottom:.5rem"><i class="fas fa-file-excel" style="color:#15803d"></i> Excel da progressão (IA)</div>
                 <div class="dropzone" onclick="document.getElementById('xlsx-input').click()">
-                    <i class="fas fa-table" style="font-size:1.4rem;color:#94a3b8"></i>
+                    <i class="fas fa-table" style="font-size:1.4rem;color:#64748b"></i>
                     <p id="xlsx-nome" style="margin:.35rem 0 0;font-size:.85rem;font-weight:500">Clique ou arraste o Excel</p>
-                    <p style="font-size:.74rem;color:#94a3b8;margin-top:.15rem">Se você trocar uma escola de destino no Excel, a carta usa a trocada</p>
+                    <p style="font-size:.74rem;color:#64748b;margin-top:.15rem">Se você trocar uma escola de destino no Excel, a carta usa a trocada</p>
                     <input type="file" id="xlsx-input" accept=".xlsx" onchange="escolherArquivo('excel', this)"/>
                 </div>
             </div>
