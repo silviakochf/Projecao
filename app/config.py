@@ -1,6 +1,8 @@
 import os
 
 class Config:
+    # Estáticos em cache por 7 dias no navegador (o ?v= nos templates renova a cada deploy)
+    SEND_FILE_MAX_AGE_DEFAULT = 60 * 60 * 24 * 7
     SECRET_KEY = os.environ.get('SECRET_KEY', 'progressao-secret-2026')
     UPLOAD_FOLDER = os.path.join(os.getcwd(), 'session_data')
     APPS_SCRIPT_URL = os.environ.get(
