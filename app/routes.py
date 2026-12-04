@@ -1,3 +1,4 @@
+import time
 from datetime import datetime
 from flask import Blueprint, render_template, request, jsonify, send_file, current_app
 
@@ -18,9 +19,12 @@ XLSX = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
 DOCX = 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'
 
 
+_ASSET_V = int(time.time())  # muda a cada (re)início do servidor = a cada deploy
+
+
 @main_bp.context_processor
 def inject_now():
-    return {'now': datetime.now()}
+    return {'now': datetime.now(), 'asset_v': _ASSET_V}
 
 
 # ── páginas ─────────────────────────────────────────────────────

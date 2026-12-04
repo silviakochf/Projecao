@@ -3,25 +3,24 @@
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<meta name="description" content="Sistema de Progressão — Secretaria de Educação de Palhoça"/>
+<meta name="theme-color" content="#ffffff"/>
 <title>PAESTRO — {% block title %}Progressão{% endblock %}</title>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-<link rel="stylesheet" href="{{ url_for('static', filename='css/main.css') }}">
+<link rel="icon" type="image/png" href="{{ url_for('static', filename='images/favicon.png') }}">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap">
+{% block icons %}<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">{% endblock %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/main.css', v=asset_v) }}">
 {% block extra_css %}{% endblock %}
 </head>
 <body>
-<nav>
-  <span class="nav-logo">🎓 PAESTRO</span>
-  <a href="/" class="nav-btn {% if request.path=='/' %}active{% endif %}"><i class="fas fa-home"></i> Início</a>
-  <a href="/projecao" class="nav-btn {% if request.path=='/projecao' %}active{% endif %}"><i class="fas fa-ruler-combined"></i> Projeção</a>
-  <a href="/progressao" class="nav-btn {% if request.path=='/progressao' %}active{% endif %}"><i class="fas fa-graduation-cap"></i> Progressão</a>
-  <a href="/cartas" class="nav-btn {% if request.path=='/cartas' %}active{% endif %}"><i class="fas fa-envelope"></i> Cartas</a>
-</nav>
-<div id="toast"></div>
-<main>{% block content %}{% endblock %}</main>
-<footer>Secretaria de Educação — Palhoça © {{ now.year }}</footer>
-{# toast(), postJSON(), postForm(), downloadBlob()... ficam SOMENTE em main.js (não repetir aqui) #}
-<script src="{{ url_for('static', filename='js/main.js') }}"></script>
-{% block scripts %}{% endblock %}
-</body>
-</html>
+<a class="skip-link" href="#conteudo">Ir para o conteúdo</a>
+<nav aria-label="Principal">
+  <a href="/" class="nav-logo" aria-label="PAESTRO — início">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 6.5C10.3 5 8 4.5 4 4.5v12c4 0 6.3.5 8 2 1.7-1.5 4-2 8-2v-12c-4 0-6.3.5-8 2z"/><path d="M12 6.5v12"/></svg>
+    <span class="nav-logo-text">PAESTRO</span>
+  </a>
+  <a href="/" class="nav-btn {% if request.path=='/' %}active{% endif %}" {% if request.path=='/' %}aria-current="page"{% endif %}>Início</a>
+  <a href="/projecao" class="nav-btn {% if request.path=='/projecao' %}active{% endif %}" {% if request.path=='/projecao' %}aria-current="page"{% endif %}>Projeção</a>
+  <a href="/progressao" class="nav-btn {% if request.path=='/progressao' %}active{% endif %}" {% if request.path=='/progressao' %}aria-current="page"{% endif %}>Progressão</a>
