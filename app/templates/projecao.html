@@ -14,7 +14,7 @@
     <div class="card">
         <div id="pdf-upload">
             <div class="dropzone" onclick="document.getElementById('pdf-input').click()">
-                <i class="fas fa-cloud-upload-alt" style="font-size:1.5rem;color:#94a3b8"></i>
+                <i class="fas fa-cloud-upload-alt" style="font-size:1.5rem;color:#64748b"></i>
                 <p style="margin:.35rem 0 0;font-size:.875rem;font-weight:500">Clique ou arraste o PDF de vagas</p>
                 <input type="file" id="pdf-input" accept=".pdf" onchange="importarPDF(this)"/>
             </div>
@@ -52,7 +52,7 @@
             <thead><tr><th>Unidade</th><th>Sala</th><th>Turno</th><th>Série hoje</th><th style="text-align:right">m²</th>
                 <th style="text-align:right">Vagas no relatório</th><th style="text-align:right">Cabem (área)</th></tr></thead>
             <tbody id="salas-body"></tbody></table></div>
-        <div id="salas-info" style="font-size:.78rem;color:#94a3b8;margin-top:.4rem"></div>
+        <div id="salas-info" style="font-size:.78rem;color:#64748b;margin-top:.4rem"></div>
     </div>
 </div>
 
@@ -73,7 +73,7 @@
                 <span id="u-contagem" style="font-size:.8rem;color:#64748b"></span>
             </div>
             <div id="u-lista" class="table-wrap" style="max-height:190px;padding:.4rem .7rem"></div>
-            <div style="font-size:.78rem;color:#94a3b8;margin-top:.3rem">Sem nenhuma unidade marcada, a projeção considera todas.</div>
+            <div style="font-size:.78rem;color:#64748b;margin-top:.3rem">Sem nenhuma unidade marcada, a projeção considera todas.</div>
         </div>
         <div style="display:flex;flex-direction:column;gap:.9rem;margin-bottom:1.2rem;font-size:.85rem">
             <label style="display:flex;align-items:flex-start;gap:.6rem">
@@ -97,7 +97,7 @@
 
     <div class="card" id="resultado-card" style="display:none">
         <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:.5rem;margin-bottom:1rem">
-            <div class="card-title" style="margin-bottom:0"><i class="fas fa-check-circle" style="color:#10b981"></i> Resultado da projeção</div>
+            <div class="card-title" style="margin-bottom:0"><i class="fas fa-check-circle" style="color:#047857"></i> Resultado da projeção</div>
             <div style="display:flex;gap:.5rem;flex-wrap:wrap">
                 <button class="btn btn-outline" onclick="baixarExcel()"><i class="fas fa-download"></i> Baixar Excel</button>
                 <button class="btn btn-blue" onclick="exportarDrive(event)"><i class="fas fa-cloud-upload-alt"></i> Exportar para o Drive</button>
