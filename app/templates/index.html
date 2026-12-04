@@ -1,31 +1,43 @@
 {% extends "base.html" %}
 {% block title %}Início{% endblock %}
+{# A home não usa Font Awesome: ícones em SVG inline = uma requisição a menos #}
+{% block icons %}{% endblock %}
 {% block content %}
-<div style="text-align:center;padding:3rem 1rem">
-  <h1 style="font-size:3rem;font-weight:700;color:#0a192f;margin-bottom:.5rem">🎓 Sistema de Progressão</h1>
-  <p style="color:#64748b;font-size:1rem;margin-bottom:3rem">Secretaria de Educação de Palhoça</p>
- <div style="display:grid;grid-template-columns:repeat(3, 1fr);gap:1.5rem;max-width:1200px;margin:10rem auto;">
-    <a href="/projecao" style="text-decoration:none">
-      <div class="card" style="text-align:center;padding:3rem;border:2px solid #e2e8f0;transition:border-color .2s" onmouseover="this.style.borderColor='#0a192f'" onmouseout="this.style.borderColor='#e2e8f0'">
-        <div style="font-size:2.5rem;margin-bottom:1rem">📐</div>
-        <h3 style="font-size:1.1rem;font-weight:600;color:#0a192f;margin-bottom:.5rem">Projeção de Salas</h3>
-        <p style="font-size:.875rem;color:#64748b">Remanejamento de salas para o próximo ano letivo</p>
-      </div>
+<header class="hero">
+  <h1 class="reveal" style="--i:0">Sistema de Progressão</h1>
+  <p class="lead reveal" style="--i:1">Secretaria de Educação de Palhoça</p>
+</header>
+
+<ul class="feature-grid">
+  <li class="reveal" style="--i:2">
+    <a href="/projecao" class="feature">
+      <span class="feature-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17.5 17.5 3l3.5 3.5L6.5 21z"/><path d="m7 13 2 2M10 10l2 2M13 7l2 2"/></svg>
+      </span>
+      <h2>Projeção de Salas</h2>
+      <p>Remanejamento de salas para o próximo ano letivo</p>
+      <span class="feature-go">Abrir <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
     </a>
-    <a href="/progressao" style="text-decoration:none">
-      <div class="card" style="text-align:center;padding:3rem;border:2px solid #e2e8f0;transition:border-color .2s" onmouseover="this.style.borderColor='#0a192f'" onmouseout="this.style.borderColor='#e2e8f0'">
-        <div style="font-size:2.5rem;margin-bottom:1rem">📊</div>
-        <h3 style="font-size:1.1rem;font-weight:600;color:#0a192f;margin-bottom:.5rem">Progressão</h3>
-        <p style="font-size:.875rem;color:#64748b">Carregue vagas, importe alunos e execute a análise IA</p>
-      </div>
+  </li>
+  <li class="reveal" style="--i:3">
+    <a href="/progressao" class="feature">
+      <span class="feature-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>
+      </span>
+      <h2>Progressão</h2>
+      <p>Carregue vagas, importe alunos e execute a análise IA</p>
+      <span class="feature-go">Abrir <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
     </a>
-    <a href="/cartas" style="text-decoration:none">
-      <div class="card" style="text-align:center;padding:3rem;border:2px solid #e2e8f0;transition:border-color .2s" onmouseover="this.style.borderColor='#0a192f'" onmouseout="this.style.borderColor='#e2e8f0'">
-        <div style="font-size:2.5rem;margin-bottom:1rem">✉️</div>
-        <h3 style="font-size:1.1rem;font-weight:600;color:#0a192f;margin-bottom:.5rem">Cartas</h3>
-        <p style="font-size:.875rem;color:#64748b">Gere cartas de encaminhamento por escola destino</p>
-      </div>
+  </li>
+  <li class="reveal" style="--i:4">
+    <a href="/cartas" class="feature">
+      <span class="feature-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3.5 7 8.5 6 8.5-6"/></svg>
+      </span>
+      <h2>Cartas</h2>
+      <p>Gere cartas de encaminhamento por escola destino</p>
+      <span class="feature-go">Abrir <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
     </a>
-  </div>
-</div>
+  </li>
+</ul>
 {% endblock %}
